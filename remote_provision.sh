@@ -170,7 +170,7 @@ cmake_version_ok() {
 
 pip_install_pkgs() {
   local extra=()
-  if python3 -m pip install --help 2>/dev/null | grep -q -- '--break-system-packages'; then
+  if python3 -m pip install --help 2>/dev/null | grep -- '--break-system-packages' >/dev/null; then
     extra+=(--break-system-packages)
   fi
   python3 -m pip install --quiet --disable-pip-version-check "${extra[@]}" "$@"
@@ -834,6 +834,8 @@ provision_maya_native_model() {
 
   if [[ ! -f "${CONFIG_PATH}" ]]; then
     local fallback_cfg
+    # The generated Maya config filenames are single-line JSON basenames.
+    # shellcheck disable=SC2012
     fallback_cfg="$(ls -1t "${MAYA_DIR}"/maya-*.json 2>/dev/null | head -n1 || true)"
     [[ -n "${fallback_cfg}" && -f "${fallback_cfg}" ]] || die "Expected Maya config not found after setup: ${CONFIG_PATH}"
     CONFIG_PATH="${fallback_cfg}"

@@ -10,7 +10,7 @@ expect_exit() {
   [[ "$rc" == "$want" ]] || { echo "FAIL tunnel.sh $* -> exit $rc (expected $want)" >&2; exit 1; }
 }
 
-"$T" --help | grep -q "Usage:"
+"$T" --help | grep -F "Usage:" >/dev/null
 expect_exit 2 -p 0
 expect_exit 2 --port 65536
 expect_exit 2 --remote-port abc

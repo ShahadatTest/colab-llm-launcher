@@ -3,12 +3,13 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 A="${ROOT_DIR}/test_api.sh"
 
-"$A" --help | grep -q "Usage:"
+"$A" --help | grep -F "Usage:" >/dev/null
 rc=0
 "$A" --bogus >/dev/null 2>&1 || rc=$?
 [[ "$rc" == "2" ]] || { echo "FAIL unknown arg exit $rc" >&2; exit 1; }
 for bad in "--port 0" "--port abc" "--timeout 0" "--timeout -1"; do
-  rc=0; "$A" $bad >/dev/null 2>&1 || rc=$?
+  read -r -a args <<<"$bad"
+  rc=0; "$A" "${args[@]}" >/dev/null 2>&1 || rc=$?
   [[ "$rc" == "2" ]] || { echo "FAIL '$bad' exit $rc" >&2; exit 1; }
 done
 
@@ -69,5 +70,5 @@ for _ in $(seq 1 40); do
   sleep 0.05
 done
 mock_port="$(cat "$port_file")"
-"$A" --host 127.0.0.1 --port "$mock_port" --timeout 10 | grep -q "ALL CHECKS PASSED"
+"$A" --host 127.0.0.1 --port "$mock_port" --timeout 10 | grep -F "ALL CHECKS PASSED" >/dev/null
 echo "test_api_script.sh ok"

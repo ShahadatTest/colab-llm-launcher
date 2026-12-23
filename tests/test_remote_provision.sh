@@ -9,7 +9,7 @@ expect_fail() {
   [[ "$rc" != "0" ]] || { echo "FAIL remote_provision.sh $* succeeded unexpectedly" >&2; exit 1; }
 }
 
-"$R" --help | grep -q "Usage:"
+"$R" --help | grep -F "Usage:" >/dev/null
 expect_fail auto auto 8090 bad-model auto
 expect_fail maya-xs auto 8090 glm53-uncensored auto
 expect_fail 4.05 auto 8090 minimax auto

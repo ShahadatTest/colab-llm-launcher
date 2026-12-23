@@ -66,7 +66,7 @@ kill_pid_tree() {
 
 echo "[stop] Stopping local tunnels for session '${SESSION}'..."
 shopt -s nullglob
-pid_files=( "/tmp/glm53-colab-${SESSION}-${LOCAL_PORT}.pid" /tmp/glm53-colab-${SESSION}-*.pid )
+pid_files=( "/tmp/glm53-colab-${SESSION}-${LOCAL_PORT}.pid" "/tmp/glm53-colab-${SESSION}-"*.pid )
 shopt -u nullglob
 
 declare -A seen_files=()
@@ -86,7 +86,7 @@ done
 while IFS= read -r spid; do
   [[ -n "$spid" ]] || continue
   [[ "$spid" == "$$" || "$spid" == "$PPID" ]] && continue
-  if ps -p "$spid" -o args= 2>/dev/null | grep -qE -- "-s ${SESSION}([[:space:]]|$)"; then
+  if ps -p "$spid" -o args= 2>/dev/null | grep -E -- "-s ${SESSION}([[:space:]]|$)" >/dev/null; then
     echo "[stop] Killing stray tunnel process PID ${spid}..."
     kill_pid_tree "$spid"
   fi

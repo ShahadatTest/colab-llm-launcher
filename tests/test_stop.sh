@@ -10,7 +10,7 @@ expect_exit() {
   [[ "$rc" == "$want" ]] || { echo "FAIL stop.sh $* -> exit $rc (expected $want)" >&2; exit 1; }
 }
 
-"$S" --help | grep -q "Usage:"
+"$S" --help | grep -F "Usage:" >/dev/null
 expect_exit 2 -p
 expect_exit 2 --bogus
 expect_exit 2 -p 0

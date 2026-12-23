@@ -161,7 +161,7 @@ cleanup_existing_tunnel() {
   if [[ -n "$stray_pids" ]]; then
     while IFS= read -r spid; do
       [[ -n "$spid" ]] || continue
-      if ps -p "$spid" -o args= 2>/dev/null | grep -qF -- "-s ${SESSION} "; then
+      if ps -p "$spid" -o args= 2>/dev/null | grep -F -- "-s ${SESSION} " >/dev/null; then
         echo "[tunnel] Stopping stray SSH port-forward (PID ${spid})..."
         kill_pid_tree "$spid"
         killed=1
@@ -174,7 +174,7 @@ cleanup_existing_tunnel() {
     sleep 1
   fi
 
-  if ss -ltnH "sport = :${LOCAL_PORT}" 2>/dev/null | grep -q .; then
+  if ss -ltnH "sport = :${LOCAL_PORT}" 2>/dev/null | grep . >/dev/null; then
     echo "[tunnel] Error: local port ${LOCAL_PORT} is already in use by another process:" >&2
     ss -ltnp "sport = :${LOCAL_PORT}" >&2 || true
     exit 1
@@ -185,6 +185,8 @@ run_tunnel_loop() {
   local ssh_pid=""
   local stop_requested=0
 
+  # This callback runs through the signal traps below.
+  # shellcheck disable=SC2329
   _on_exit() {
     stop_requested=1
     if [[ -n "$ssh_pid" ]]; then
@@ -235,7 +237,7 @@ run_tunnel_loop() {
       exit 1
     fi
 
-    if ! "$COLAB_BIN" status -s "$SESSION" 2>/dev/null | grep -qF "[${SESSION}]"; then
+    if ! "$COLAB_BIN" status -s "$SESSION" 2>/dev/null | grep -F "[${SESSION}]" >/dev/null; then
       echo "[$(date '+%Y-%m-%d %H:%M:%S')] [tunnel] Session '${SESSION}' is no longer active; exiting tunnel."
       rm -f "$attempt_log" "$PID_FILE"
       exit 0

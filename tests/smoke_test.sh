@@ -18,6 +18,8 @@ is_hard_stop_error "Error: entitlement check failed" 1
 is_hard_stop_error "HTTP 400 invalid request" 1
 '
 
+# Match the literal shell expression in the source.
+# shellcheck disable=SC2016
 grep -qF 'SERVER_PID_PATH="/content/maya-server-${REMOTE_PORT}.pid"' remote_provision.sh
 grep -qE -- '--port \$\{REMOTE_PORT\}\(\[\[:space:\]\]\|\$\)' remote_provision.sh
 grep -qF 'BASHPID' tunnel.sh

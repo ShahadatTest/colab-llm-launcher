@@ -10,8 +10,8 @@ expect_exit() {
   [[ "$rc" == "$want" ]] || { echo "FAIL launch.sh $* -> exit $rc (expected $want)" >&2; exit 1; }
 }
 
-"$L" --help | grep -q "Usage:"
-"$L" --list-models | grep -q "glm53-uncensored"
+"$L" --help | grep -F "Usage:" >/dev/null
+"$L" --list-models | grep -F "glm53-uncensored" >/dev/null
 expect_exit 2 --gpu TPU
 expect_exit 2 --model unknown-model
 expect_exit 2 --model minimax --quant 4.05

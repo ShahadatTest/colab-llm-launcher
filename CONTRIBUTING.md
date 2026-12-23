@@ -9,7 +9,12 @@ CI runs on every push to `main` and every pull request via `.github/workflows/ci
 1. **Shell syntax validation:**
 
    ```bash
-   bash -n ./*.sh tests/*.sh
+   (
+     set -e
+     for script in ./*.sh tests/*.sh; do
+       bash -n "$script"
+     done
+   )
    ```
 
 2. **Offline smoke tests:**
@@ -20,11 +25,13 @@ CI runs on every push to `main` and every pull request via `.github/workflows/ci
 
    `tests/smoke_test.sh` validates shell syntax across all scripts, unit-tests `is_hard_stop_error` from `launch.sh`, and verifies key safety/regression invariants in `remote_provision.sh` and `tunnel.sh`.
 
-3. **Optional static analysis (if `shellcheck` is installed locally):**
+3. **ShellCheck linting:**
 
    ```bash
    shellcheck ./*.sh tests/*.sh
    ```
+
+   CI runs this command with the ShellCheck installed on `ubuntu-latest`.
 
 ## Live API Smoke Test (Optional)
 
@@ -48,4 +55,4 @@ Never commit `/tmp/glm53-colab-*` runtime files, session logs, SSH keys, or pers
 
 - Branch off `main` with a descriptive prefix (`fix/...`, `feat/...`, `docs/...`, `ci/...`).
 - Keep PRs focused and atomic.
-- Include a concise summary of what changed, which offline checks (`bash -n`, `bash tests/smoke_test.sh`) ran, and any related issue reference (e.g. `Fixes #123`).
+- Include a concise summary of what changed, which offline checks ran, and any related issue reference (e.g. `Fixes #123`).

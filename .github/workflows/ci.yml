@@ -11,7 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Syntax check shell scripts
-        run: bash -n ./*.sh tests/*.sh
+        run: |
+          for script in ./*.sh tests/*.sh; do
+            bash -n "$script"
+          done
+      - name: Lint shell scripts
+        run: shellcheck ./*.sh tests/*.sh
       - name: Run offline smoke and CLI tests
         run: |
           set -euo pipefail
